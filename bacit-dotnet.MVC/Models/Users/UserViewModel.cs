@@ -12,5 +12,8 @@ namespace bacit_dotnet.MVC.Models.Users
         public List<UserEntity> Users { get; set; }
         
         public bool IsAdmin { get; set; }
+
+        // E-mails of the users in the list that are administrators
+        public HashSet<string> AdminEmails { get; set; } = new();
     }
 }

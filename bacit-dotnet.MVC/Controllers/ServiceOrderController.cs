@@ -4,7 +4,7 @@ using bacit_dotnet.MVC.Repositories;
 
 namespace bacit_dotnet.MVC.Controllers
 {
-    [Authorize]
+    [Authorize(Roles = "Admin")]
     public class ServiceOrderController : Controller
     {
         private readonly IServiceFormRepository _repository;

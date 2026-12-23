@@ -27,6 +27,7 @@ namespace bacit_dotnet.MVC.Controllers
         {
             var model = new UserViewModel();
             model.Users = userRepository.GetUsers();
+            model.AdminEmails = model.Users.Select(x => x.Email).Where(userRepository.IsAdmin).ToHashSet();
             if (email != null)
             {
                 var currentUser = model.Users.FirstOrDefault(x => x.Email == email);
@@ -54,7 +55,8 @@ namespace bacit_dotnet.MVC.Controllers
                 Email = model.Email,
             };
             var roles = new List<string>();
-            if (model.IsAdmin)
+            // Admins can't remove their own role, so there is always at least one left
+            if (model.IsAdmin || IsCurrentUser(model.Email))
                 roles.Add("Admin");
 
             if (userRepository.GetUsers().FirstOrDefault(x => x.Email.Equals(newUser.Email, StringComparison.InvariantCultureIgnoreCase)) != null)
@@ -63,6 +65,36 @@ namespace bacit_dotnet.MVC.Controllers
                 userRepository.Add(newUser);
 
             return RedirectToAction("Index");
+        }
+
+        // [HttpPost] promotes a user to administrator, or removes the role again.
+        [HttpPost]
+        public IActionResult SetAdmin(string email, bool isAdmin)
+        {
+            var user = userRepository.GetUsers().FirstOrDefault(x => x.Email == email);
+            if (user == null)
+                return NotFound();
+
+            if (!isAdmin && IsCurrentUser(email))
+            {
+                TempData["Error"] = "Du kan ikke fjerne din egen administratorrolle.";
+                return RedirectToAction("Index");
+            }
+
+            var roles = new List<string>();
+            if (isAdmin)
+                roles.Add("Admin");
+            userRepository.Update(user, roles);
+
+            if (userRepository.IsAdmin(email) != isAdmin)
+                TempData["Error"] = $"Kunne ikke endre rollen til {email}. Brukeren må registrere seg først.";
+
+            return RedirectToAction("Index");
+        }
+
+        private bool IsCurrentUser(string email)
+        {
+            return string.Equals(User?.Identity?.Name, email, StringComparison.OrdinalIgnoreCase);
         }
 
         // [HttpPost] takes the input data, and deletes the user.

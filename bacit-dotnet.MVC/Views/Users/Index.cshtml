@@ -24,23 +24,47 @@
         </ul>
     </form>
 
+@if (TempData["Error"] is string error)
+{
+    <div class="alert alert-danger">@error</div>
+}
+
 <table class="table">
     <tr>
         <th>Navn</th>
         <th>E-post</th>
+        <th>Rolle</th>
+        <td></td>
         <td></td>
         <td></td>
     </tr>
     @foreach (var user in Model.Users)
     {
+        var isAdmin = Model.AdminEmails.Contains(user.Email);
+        var isSelf = string.Equals(User.Identity?.Name, user.Email, StringComparison.OrdinalIgnoreCase);
         <tr>
             <td>@user.Name</td>
             <td>@user.Email</td>
+            <td>@(isAdmin ? "Administrator" : "Bruker")</td>
             <td>
-                <form asp-action="delete" asp-controller="users" method="post">
-                    <input type="hidden" name="Email" value="@user.Email" />
-                    <input class="btn btn-danger" type="submit" value="Slett" />
-                </form>
+                @if (!isSelf)
+                {
+                    <form asp-action="SetAdmin" asp-controller="Users" method="post">
+                        <input type="hidden" name="email" value="@user.Email" />
+                        <input type="hidden" name="isAdmin" value="@(isAdmin ? "false" : "true")" />
+                        <input class="btn btn-secondary" type="submit" value="@(isAdmin ? "Fjern administrator" : "Gjør til administrator")" />
+                    </form>
+                }
+            </td>
+            <td>
+                @* Administrators can't be deleted, the role has to be removed first *@
+                @if (!isAdmin)
+                {
+                    <form asp-action="delete" asp-controller="users" method="post">
+                        <input type="hidden" name="Email" value="@user.Email" />
+                        <input class="btn btn-danger" type="submit" value="Slett" />
+                    </form>
+                }
             </td>
             <td>
                 <form asp-action="index" asp-controller="users" method="get">

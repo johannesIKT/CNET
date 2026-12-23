@@ -13,6 +13,7 @@ namespace bacit_dotnet.MVC.Controllers
     /*
      *The controller's constructor accepts an ICheckListRepository instance.
      *The _repository private readonly field stores the repository instance.*/
+    [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Admin")]
     public class CheckListController : Controller
     {
         private readonly ICheckListRepository _repository;

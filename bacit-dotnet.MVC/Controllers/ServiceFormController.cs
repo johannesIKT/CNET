@@ -29,7 +29,13 @@ namespace bacit_dotnet.MVC.Controllers
             if (ModelState.IsValid) // Checks if the model passed validation
             {
                 _repository.Insert(serviceFormViewModel); // Inserts valid data into the repository
-                return RedirectToAction("Index", "ServiceOrder"); // Redirects to ServiceOrder/Index action
+
+                // Only admins can open the order overview
+                if (User.IsInRole("Admin"))
+                    return RedirectToAction("Index", "ServiceOrder");
+
+                TempData["Success"] = "Serviceskjemaet er sendt inn.";
+                return RedirectToAction("Index", "Home");
             }
             
             return View(serviceFormViewModel); // If model state is invalid, returns the view with validation errors

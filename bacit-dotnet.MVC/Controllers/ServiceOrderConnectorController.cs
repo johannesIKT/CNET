@@ -8,6 +8,7 @@ using bacit_dotnet.MVC.Repositories;
 
 namespace bacit_dotnet.MVC.Controllers
 {
+    [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Admin")]
     public class ServiceOrderConnectorController : Controller
     {
         private readonly IServiceFormRepository _serviceFormRepository;

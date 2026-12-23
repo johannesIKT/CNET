@@ -100,8 +100,76 @@ namespace bacit_dotnet.MVC
             // Defines the default route for the application and maps the controllers.
             app.MapControllerRoute(name: "default", pattern: "{controller=Account}/{action=Login}/{id?}");
             app.MapControllers();
-            
+
+            SeedAdminUser(app).GetAwaiter().GetResult();
+
             app.Run();
+        }
+
+        /// <summary>
+        /// Creates the first administrator from the AdminUser:Email and AdminUser:Password settings.
+        /// Does nothing if an administrator already exists or the settings are missing.
+        /// </summary>
+        private static async Task SeedAdminUser(WebApplication app)
+        {
+            var email = app.Configuration["AdminUser:Email"];
+            var password = app.Configuration["AdminUser:Password"];
+            if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
+            {
+                app.Logger.LogWarning("AdminUser is not configured, so no administrator was created.");
+                return;
+            }
+
+            // The database container can take a while to accept connections the first time it starts.
+            const int maxAttempts = 30;
+            for (var attempt = 1; ; attempt++)
+            {
+                try
+                {
+                    using var scope = app.Services.CreateScope();
+                    await CreateAdminIfMissing(scope.ServiceProvider, email, password);
+                    return;
+                }
+                catch (Exception ex) when (attempt < maxAttempts &&
+                                           (ex is MySqlException || ex.InnerException is MySqlException))
+                {
+                    app.Logger.LogInformation("Waiting for the database ({Attempt}/{MaxAttempts})", attempt, maxAttempts);
+                    await Task.Delay(TimeSpan.FromSeconds(2));
+                }
+            }
+        }
+
+        private static async Task CreateAdminIfMissing(IServiceProvider services, string email, string password)
+        {
+            var userManager = services.GetRequiredService<UserManager<IdentityUser>>();
+            if ((await userManager.GetUsersInRoleAsync("Admin")).Any())
+            {
+                return;
+            }
+
+            var user = await userManager.FindByEmailAsync(email);
+            if (user == null)
+            {
+                user = new IdentityUser { UserName = email, Email = email, EmailConfirmed = true };
+                ThrowIfFailed(await userManager.CreateAsync(user, password));
+            }
+
+            var userRepository = services.GetRequiredService<IUserRepository>();
+            if (!userRepository.GetUsers().Any(x => string.Equals(x.Email, email, StringComparison.OrdinalIgnoreCase)))
+            {
+                userRepository.Add(new Entities.UserEntity { Name = "Administrator", Email = email });
+            }
+
+            ThrowIfFailed(await userManager.AddToRoleAsync(user, "Admin"));
+        }
+
+        private static void ThrowIfFailed(IdentityResult result)
+        {
+            if (!result.Succeeded)
+            {
+                throw new InvalidOperationException("Could not create the administrator: " +
+                    string.Join(" ", result.Errors.Select(x => x.Description)));
+            }
         }
 
         /// <summary>

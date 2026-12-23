@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
 @model bacit_dotnet.MVC.Models.RazorViewModel
+@if (TempData["Success"] is string success)
+{
+    <div class="alert alert-success">@success</div>
+}
 <div class="text-center">
 <h1>Velkommen til hjemmesiden!</h1>
 @{

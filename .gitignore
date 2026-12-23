@@ -12,3 +12,4 @@ bld/
 [Oo]bj/
 *.csproj.user
 /database
+.env

@@ -14,6 +14,9 @@ namespace bacit_dotnet.MVC.Repositories
         public bool IsAdmin(string email)
         {
             var identity = userManager.Users.FirstOrDefault(x => x.Email == email);
+            // Users added from the admin page have no login, and therefore no roles
+            if (identity == null)
+                return false;
             var existingRoles = userManager.GetRolesAsync(identity).Result;
             return existingRoles.FirstOrDefault(x => x == "Admin") != null;
         }
@@ -21,6 +24,8 @@ namespace bacit_dotnet.MVC.Repositories
         protected void SetRoles(string userEmail, List<string> roles)
         {
             var identity = userManager.Users.FirstOrDefault(x => x.Email == userEmail);
+            if (identity == null)
+                return;
             var existingRoles = userManager.GetRolesAsync(identity).Result;
 
             //Remove role access before adding new

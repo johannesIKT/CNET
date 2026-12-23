@@ -109,11 +109,6 @@ namespace bacit_dotnet.MVC.Controllers
                 var result = await _userManager.CreateAsync(user, model.Password);
                 if (result.Succeeded)
                 {
-                    if (model.IsAdmin)
-                    {
-                        await _userManager.AddToRoleAsync(user, role: "Admin");
-                    }
-                    
                     userRepository.Add(new UserEntity
                     {
                         Name = model.Name,
@@ -147,6 +142,15 @@ namespace bacit_dotnet.MVC.Controllers
             await _signInManager.SignOutAsync();
             _logger.LogInformation(4, "User logged out.");
             return RedirectToAction(nameof(HomeController.Index), "Home");
+        }
+
+        // GET: /Account/AccessDenied
+        // Shown when a logged in user lacks the role a page requires.
+        [HttpGet]
+        [AllowAnonymous]
+        public IActionResult AccessDenied()
+        {
+            return View();
         }
 
         // GET: /Account/ConfirmEmail

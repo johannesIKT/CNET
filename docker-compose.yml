@@ -21,6 +21,9 @@ services:
       - "8080:8080"
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
+      # First administrator, created at startup if none exists. Override in a .env file.
+      - AdminUser__Email=${ADMIN_EMAIL:-admin@cnet.local}
+      - AdminUser__Password=${ADMIN_PASSWORD:-Admin123!}
     restart: always
 
 volumes:

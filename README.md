@@ -40,3 +40,28 @@ Dette er den enkleste og mest komplette måten å kjøre løsningen på.
 
    ```bash
    docker compose up --build
+   ```
+
+4. **Logg inn som administrator**
+
+   Første gang løsningen starter, opprettes en administrator:
+  - E-post: `admin@cnet.local`
+  - Passord: `Admin123!`
+
+   Bruk egne verdier ved å lage en `.env`-fil i rotmappen før første oppstart:
+
+   ```
+   ADMIN_EMAIL=din@epost.no
+   ADMIN_PASSWORD=EtSterktPassord1!
+   ```
+
+   Nye brukere registrerer seg selv, og en administrator kan gi dem administratorrollen under **Brukere**.
+
+## Nullstille databasen
+
+Dette sletter alle data og oppretter databasen på nytt:
+
+```bash
+docker compose down -v
+docker compose up --build
+```

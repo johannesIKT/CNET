@@ -1,8 +1,10 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using bacit_dotnet.MVC.Repositories;
 
 namespace bacit_dotnet.MVC.Controllers;
 
+[Authorize(Roles = "Admin")]
 public class FilledOutServiceFormController : Controller
 {
     private readonly IServiceFormRepository _repository;
