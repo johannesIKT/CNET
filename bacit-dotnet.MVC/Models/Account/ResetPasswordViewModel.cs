@@ -12,7 +12,7 @@ public class ResetPasswordViewModel
     public string Email { get; set; }
 
     [Required]
-    [StringLength(100, ErrorMessage = "The {0} must be at least {2} characters long.", MinimumLength = 6)]
+    [StringLength(100)] // The minimum length is set in the Identity options in Program.cs
     [DataType(DataType.Password)]
     public string Password { get; set; }
 

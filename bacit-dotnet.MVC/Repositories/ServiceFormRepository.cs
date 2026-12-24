@@ -65,4 +65,22 @@ public class ServiceFormRepository : IServiceFormRepository
                 serviceFormViewModel);
         }
     }
+
+    public bool Delete(int id)
+    {
+        using (var dbConnection = Connection)
+        {
+            dbConnection.Open();
+            // Both deletes succeed or neither does. Disposing without a commit rolls back.
+            using (var transaction = dbConnection.BeginTransaction())
+            {
+                // The checklist references the service form, so it has to be deleted first
+                dbConnection.Execute("DELETE FROM Checklist WHERE ServiceFormId = @Id", new { Id = id }, transaction);
+                var deleted = dbConnection.Execute(
+                    "DELETE FROM ServiceFormEntry WHERE ServiceFormId = @Id", new { Id = id }, transaction);
+                transaction.Commit();
+                return deleted > 0;
+            }
+        }
+    }
 }

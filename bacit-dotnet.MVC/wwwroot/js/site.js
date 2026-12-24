@@ -12,3 +12,11 @@ $(document).ready(function () {
         }
     });
 });
+
+// Asks for confirmation before submitting forms that have a data-confirm message
+document.addEventListener("submit", function (event) {
+    const message = event.target.getAttribute("data-confirm");
+    if (message && !window.confirm(message)) {
+        event.preventDefault();
+    }
+});

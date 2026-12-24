@@ -214,6 +214,16 @@ namespace bacit_dotnet.MVC
                 options.SignIn.RequireConfirmedEmail = false;
                 options.SignIn.RequireConfirmedAccount = false;
                 options.User.RequireUniqueEmail = true;
+
+                // Allow simple passwords while testing. Other environments keep the strict default rules.
+                if (builder.Environment.IsDevelopment())
+                {
+                    options.Password.RequiredLength = 1;
+                    options.Password.RequireDigit = false;
+                    options.Password.RequireLowercase = false;
+                    options.Password.RequireUppercase = false;
+                    options.Password.RequireNonAlphanumeric = false;
+                }
             });
             
             builder.Services
