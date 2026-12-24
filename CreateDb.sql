@@ -124,6 +124,7 @@ create table if not EXISTS ServiceFormEntry
 CREATE TABLE IF NOT EXISTS Checklist
 (
     ChecklistId INT AUTO_INCREMENT PRIMARY KEY,
+    ServiceFormId INT NOT NULL UNIQUE, -- Each service form has at most one checklist
     ClutchCheck VARCHAR(50),
     BrakeCheck VARCHAR(50),
     DrumBearingCheck VARCHAR(50),
@@ -148,5 +149,7 @@ CREATE TABLE IF NOT EXISTS Checklist
     BrakeForceKN VARCHAR(50),
     Sign VARCHAR(255), -- Signature
     Freeform TEXT, -- Any additional freeform text or comments
-    CompletionDate DATE NOT NULL -- The date the checklist was completed
+    CompletionDate DATE NOT NULL, -- The date the checklist was completed
+    CONSTRAINT FK_Checklist_ServiceFormEntry FOREIGN KEY (ServiceFormId)
+        REFERENCES ServiceFormEntry(ServiceFormId)
 );

@@ -5,6 +5,10 @@ namespace bacit_dotnet.MVC.Models.Composite;
 public class CheckListViewModel
 {
     public int ChecklistId { get; set; }
+
+    // The service form this checklist belongs to
+    public int ServiceFormId { get; set; }
+
     public string ClutchCheck { get; set; }
     public string BrakeCheck { get; set; }
     public string DrumBearingCheck { get; set; }
@@ -28,7 +32,8 @@ public class CheckListViewModel
     public string TractionForceKN { get; set; }
     public string BrakeForceKN { get; set; }
 
-    public string Freeform { get; set; }
+    // Nullable, so the comment is optional
+    public string? Freeform { get; set; }
 
     public string Sign { get; set; }
 

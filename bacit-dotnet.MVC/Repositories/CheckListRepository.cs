@@ -43,18 +43,17 @@ namespace bacit_dotnet.MVC.Repositories
             }
         }
 /*
- * Made a GetRelevantData method to get a specific parameters as and int,
- * this is soo we can query the database for a specific ChecklistId that is type int.
- * The id is the only we need of checklist data in the ServiceOrderConnector
+ * Finds the checklist that belongs to a service form. Returns null if none is filled out yet.
+ * The ids are the only checklist data we need in the ServiceOrderConnector
  */
         
-        public CheckListViewModel GetRelevantData(int id)
+        public CheckListViewModel GetRelevantData(int serviceFormId)
         {
             using (IDbConnection dbConnection = Connection)
             {
                 dbConnection.Open();
-                var query = "SELECT ChecklistId FROM Checklist WHERE ChecklistId = @Id";
-                return dbConnection.QuerySingleOrDefault<CheckListViewModel>(query, new { Id = id });
+                var query = "SELECT ChecklistId, ServiceFormId FROM Checklist WHERE ServiceFormId = @ServiceFormId";
+                return dbConnection.QuerySingleOrDefault<CheckListViewModel>(query, new { ServiceFormId = serviceFormId });
             }
         }
 /*
@@ -68,13 +67,13 @@ namespace bacit_dotnet.MVC.Repositories
             {
                 dbConnection.Open();
 
-                var sql = "INSERT INTO Checklist (ClutchCheck, BrakeCheck, DrumBearingCheck, PTOCheck, " +
+                var sql = "INSERT INTO Checklist (ServiceFormId, ClutchCheck, BrakeCheck, DrumBearingCheck, PTOCheck, " +
                           "ChainTensionCheck, WireCheck, PinionBearingCheck, ChainWheelKeyCheck, " +
                           "HydraulicCylinderCheck, HoseCheck, HydraulicBlockTest, TankOilChange, " +
                           "GearboxOilChange, RingCylinderSealsCheck, BrakeCylinderSealsCheck, " +
                           "WinchWiringCheck, RadioCheck, ButtonBoxCheck, PressureSettings, " +
                           "FunctionTest, TractionForceKN, BrakeForceKN, Sign, Freeform, CompletionDate) " +
-                          "VALUES (@ClutchCheck, @BrakeCheck, @DrumBearingCheck, @PTOCheck, " +
+                          "VALUES (@ServiceFormId, @ClutchCheck, @BrakeCheck, @DrumBearingCheck, @PTOCheck, " +
                           "@ChainTensionCheck, @WireCheck, @PinionBearingCheck, @ChainWheelKeyCheck, " +
                           "@HydraulicCylinderCheck, @HoseCheck, @HydraulicBlockTest, @TankOilChange, " +
                           "@GearboxOilChange, @RingCylinderSealsCheck, @BrakeCylinderSealsCheck, " +

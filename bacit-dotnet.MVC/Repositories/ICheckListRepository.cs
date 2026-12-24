@@ -8,6 +8,6 @@ namespace bacit_dotnet.MVC.Repositories;
 
         public CheckListViewModel GetOneRowById(int id);
 
-        public CheckListViewModel GetRelevantData(int id);
+        public CheckListViewModel GetRelevantData(int serviceFormId);
         int Insert(CheckListViewModel checkListViewModel);
     }

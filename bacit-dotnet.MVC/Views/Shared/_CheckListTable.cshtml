@@ -1,0 +1,92 @@
+@using bacit_dotnet.MVC.Models.Composite
+@model CheckListViewModel
+
+@{
+    // The checklist table, shared by CheckList (fill out) and FilledOutCheckList (read only).
+    // Set ViewData["ReadOnly"] = true to lock the radio buttons.
+    var readOnly = ViewData["ReadOnly"] as bool? ?? false;
+
+    var categories = new (string Name, (string Field, string Label)[] Points)[]
+    {
+        ("Mekanisk", new[]
+        {
+            (nameof(CheckListViewModel.ClutchCheck), "Sjekk clutchcheck lameller for slitasje"),
+            (nameof(CheckListViewModel.BrakeCheck), "Sjekk bremser. Bånd/pal"),
+            (nameof(CheckListViewModel.DrumBearingCheck), "Sjekk lager for trommel"),
+            (nameof(CheckListViewModel.PTOCheck), "Sjekk PTO og opplagring"),
+            (nameof(CheckListViewModel.ChainTensionCheck), "Sjekk kjedestrammer"),
+            (nameof(CheckListViewModel.WireCheck), "Sjekk wire"),
+            (nameof(CheckListViewModel.PinionBearingCheck), "Sjekk pinion lager"),
+            (nameof(CheckListViewModel.ChainWheelKeyCheck), "Sjekk kile på kjedehjul"),
+        }),
+        ("Hydraulisk", new[]
+        {
+            (nameof(CheckListViewModel.HydraulicCylinderCheck), "Sjekk hydraulikk sylinder for lekkasje"),
+            (nameof(CheckListViewModel.HoseCheck), "Sjekk slanger for skader og lekkasje"),
+            (nameof(CheckListViewModel.HydraulicBlockTest), "Test hydraulikkblokk i testbenk"),
+            (nameof(CheckListViewModel.TankOilChange), "Skift olje i tank"),
+            (nameof(CheckListViewModel.GearboxOilChange), "Skift olje på gir boks"),
+            (nameof(CheckListViewModel.RingCylinderSealsCheck), "Sjekk ringsylinder åpne og skift tetninger"),
+            (nameof(CheckListViewModel.BrakeCylinderSealsCheck), "Sjekk bremse sylinder åpne og skift tetninger"),
+        }),
+        ("Elektro", new[]
+        {
+            (nameof(CheckListViewModel.WinchWiringCheck), "Sjekk ledningsnett på vinsj"),
+            (nameof(CheckListViewModel.RadioCheck), "Sjekk og test radio"),
+            (nameof(CheckListViewModel.ButtonBoxCheck), "Sjekk og test knappekasse"),
+        }),
+        ("Trykk settinger", new[]
+        {
+            (nameof(CheckListViewModel.PressureSettings), "xx- bar"),
+        }),
+        ("Funksjonstest", new[]
+        {
+            (nameof(CheckListViewModel.FunctionTest), "Test vinsj og kjør alle funksjoner"),
+            (nameof(CheckListViewModel.TractionForceKN), "Trekkraft KN"),
+            (nameof(CheckListViewModel.BrakeForceKN), "Bremsekraft KN"),
+        }),
+    };
+
+    // The values stored in the database, in the same order as the column headings
+    var options = new[] { "OK", "bør_skiftes", "Defekt" };
+}
+
+<table>
+    <tr>
+        <th>Kategorier</th>
+        <th>Sjekkpunkter</th>
+        <th>OK</th>
+        <th>Bør skiftes</th>
+        <th>Defekt</th>
+    </tr>
+    @foreach (var category in categories)
+    {
+        @for (var i = 0; i < category.Points.Length; i++)
+        {
+            var point = category.Points[i];
+            <tr>
+                @if (i == 0)
+                {
+                    <td rowspan="@category.Points.Length">@category.Name</td>
+                }
+                <td>@point.Label</td>
+                @foreach (var option in options)
+                {
+                    // Html.RadioButton checks the button that matches the model or the submitted value
+                    var id = $"{point.Field}_{option}";
+                    var label = $"{point.Label}: {option.Replace('_', ' ')}";
+                    <td>
+                        @if (readOnly)
+                        {
+                            @Html.RadioButton(point.Field, option, new { id, aria_label = label, disabled = "disabled" })
+                        }
+                        else
+                        {
+                            @Html.RadioButton(point.Field, option, new { id, aria_label = label, required = "required" })
+                        }
+                    </td>
+                }
+            </tr>
+        }
+    }
+</table>

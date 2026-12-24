@@ -17,19 +17,22 @@ namespace bacit_dotnet.MVC.Controllers
     public class CheckListController : Controller
     {
         private readonly ICheckListRepository _repository;
+        private readonly IServiceFormRepository _serviceFormRepository;
 
-        public CheckListController (ICheckListRepository repository)
+        public CheckListController(ICheckListRepository repository, IServiceFormRepository serviceFormRepository)
         {
             _repository = repository;
+            _serviceFormRepository = serviceFormRepository;
         }
        /*
         * public IActionResult Index() is a method that handles HTTP GET requests
-        * It returns the default view associated with this action,
-        * which is typically a page where users can view or start filling out a checklist
+        * It returns an empty checklist for the given service form,
+        * or the filled out checklist if the service form already has one
         */
-        public IActionResult Index()
+        public IActionResult Index(int serviceFormId)
         {
-            return View();
+            return RedirectIfNotFillable(serviceFormId)
+                   ?? View(new CheckListViewModel { ServiceFormId = serviceFormId });
         }     
         /*
          * [HttpPost]from the Index method deals with POST requests
@@ -39,6 +42,12 @@ namespace bacit_dotnet.MVC.Controllers
         [ValidateAntiForgeryToken]
         public IActionResult Index(CheckListViewModel checkListViewModel)
         {
+            var redirect = RedirectIfNotFillable(checkListViewModel.ServiceFormId);
+            if (redirect != null)
+            {
+                return redirect;
+            }
+
             if (ModelState.IsValid)
             {
                 // Insert the repository in the controller
@@ -49,6 +58,19 @@ namespace bacit_dotnet.MVC.Controllers
             
             return View(checkListViewModel);
         }
-        
+
+        // A checklist needs an existing service form, and a service form can only have one checklist
+        private IActionResult? RedirectIfNotFillable(int serviceFormId)
+        {
+            if (_serviceFormRepository.GetRelevantData(serviceFormId) == null)
+            {
+                return RedirectToAction("Index", "ServiceOrder");
+            }
+
+            var existing = _repository.GetRelevantData(serviceFormId);
+            return existing == null
+                ? null
+                : RedirectToAction("Index", "FilledOutCheckList", new { id = existing.ChecklistId });
+        }
     }
 }
